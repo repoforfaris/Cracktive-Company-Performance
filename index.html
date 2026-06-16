@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cracktive × Little Studio — Live Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink-50:#fff0f5;--pink-100:#ffe0ec;--pink-200:#ffb3cf;--pink-300:#ff80b0;
+  --pink-400:#ff4d91;--pink-500:#e6005c;--rose:#f9a8c9;--blush:#fcd5e5;--cream:#fffaf8;
+  --text-dark:#2d1a24;--text-mid:#7a4d62;--text-light:#b08a9a;--white:#ffffff;
+  --shadow:0 4px 24px rgba(230,0,92,0.08);--radius:20px;--radius-sm:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;}
+
+.header{background:linear-gradient(135deg,#fce4ec 0%,#ffd6e7 40%,#fff0f5 100%);padding:28px 48px 20px;border-bottom:1px solid var(--blush);}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.brand-name{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text-dark);}
+.brand-sub{font-size:11px;color:var(--text-mid);margin-top:3px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;}
+.header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.date-badge{background:white;border:1px solid var(--blush);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--text-mid);font-weight:500;}
+.refresh-btn{background:linear-gradient(135deg,#ff80b0,#e6005c);color:white;border:none;border-radius:100px;padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;}
+.refresh-btn:disabled{opacity:0.6;cursor:not-allowed;}
+.last-updated{font-size:11px;color:var(--text-light);}
+
+.nav-tabs{display:flex;padding:0 48px;background:var(--pink-50);border-bottom:1px solid var(--blush);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:13px 20px;font-size:12px;font-weight:600;color:var(--text-light);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s;flex-shrink:0;}
+.nav-tab.active{color:var(--pink-500);border-bottom-color:var(--pink-500);}
+
+.main{padding:32px 48px;max-width:1400px;margin:0 auto;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.section-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);margin-bottom:16px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--blush);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.stat-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-light);margin-bottom:8px;}
+.stat-value{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text-dark);line-height:1;margin-bottom:4px;}
+.stat-sub{font-size:11px;color:var(--text-light);}
+.roas-big{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:var(--text-dark);line-height:1;}
+.roas-status{display:inline-block;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700;margin-top:8px;}
+.roas-above{background:#dcfce7;color:#15803d;}
+.roas-below{background:#fff1f2;color:#e11d48;}
+.roas-on{background:#fef9c3;color:#a16207;}
+
+.progress-section{background:var(--white);border:1px solid var(--blush);border-radius:var(--radius);padding:22px 26px;margin-bottom:24px;box-shadow:var(--shadow);}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.progress-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text-dark);}
+.progress-pct{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--pink-500);}
+.progress-bar-wrap{background:var(--pink-50);border-radius:100px;height:11px;overflow:hidden;margin-bottom:8px;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--pink-300),var(--pink-500));border-radius:100px;transition:width .8s ease;}
+.progress-details{display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);}
+
+.chart-card{background:var(--white);border:1px solid var(--blush);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow);margin-bottom:24px;}
+.chart-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text-dark);margin-bottom:16px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+
+.table-card{background:var(--white);border:1px solid var(--blush);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px;}
+.table-header{padding:16px 22px;background:var(--pink-50);border-bottom:1px solid var(--blush);display:flex;justify-content:space-between;align-items:center;}
+.table-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text-dark);}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;min-width:440px;}
+thead th{padding:10px 16px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-light);text-align:left;background:var(--pink-50);border-bottom:1px solid var(--blush);}
+tbody td{padding:12px 16px;font-size:13px;color:var(--text-dark);border-bottom:1px solid #fff0f5;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--pink-50);}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700;}
+.rank-1{background:#ffd700;color:#7a5800;}
+.rank-2{background:#e8e8e8;color:#555;}
+.rank-3{background:#f4a460;color:#6b3a1f;}
+.rank-other{background:var(--pink-100);color:var(--pink-500);}
+.gmv-bar-wrap{background:var(--pink-50);border-radius:100px;height:6px;overflow:hidden;min-width:60px;}
+.gmv-bar{height:100%;background:linear-gradient(90deg,var(--pink-300),var(--pink-500));border-radius:100px;}
+
+.platform-card{background:var(--white);border:1px solid var(--blush);border-radius:var(--radius);padding:20px 26px;box-shadow:var(--shadow);margin-bottom:24px;}
+.platform-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--pink-50);flex-wrap:wrap;gap:10px;}
+.platform-row:last-child{border-bottom:none;}
+.platform-name{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;}
+.platform-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.tiktok-icon{background:#000;}
+.meta-icon{background:#1877f2;}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:100px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.status-live{background:#dcfce7;color:#15803d;}
+.status-paused{background:var(--pink-100);color:var(--pink-500);}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+
+.paused-banner{background:linear-gradient(135deg,#fff0f5,#fde8f0);border:1.5px dashed var(--rose);border-radius:var(--radius);padding:28px;text-align:center;margin-bottom:24px;}
+.paused-icon{font-size:32px;margin-bottom:8px;}
+.paused-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--text-mid);margin-bottom:5px;}
+.paused-sub{font-size:12px;color:var(--text-light);}
+
+.notes-area{background:var(--white);border:1px solid var(--blush);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow);margin-bottom:24px;}
+.notes-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text-dark);margin-bottom:12px;}
+.notes-editable{min-height:120px;border:1.5px solid var(--blush);border-radius:var(--radius-sm);padding:14px 16px;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.7;color:var(--text-dark);outline:none;transition:border-color .2s;white-space:pre-wrap;}
+.notes-editable:focus{border-color:var(--pink-400);}
+.del-btn{background:none;border:none;color:var(--text-light);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:4px;}
+.del-btn:hover{background:#fff1f2;color:#e11d48;}
+.add-row-btn{background:var(--pink-100);color:var(--pink-500);border:none;border-radius:100px;padding:5px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+/* LOADING */
+.loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,240,245,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;}
+.loading-spinner{width:40px;height:40px;border:3px solid var(--blush);border-top-color:var(--pink-500);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:16px;}
+.loading-text{font-family:'Playfair Display',serif;font-size:18px;color:var(--text-mid);}
+.loading-sub{font-size:12px;color:var(--text-light);margin-top:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.error-banner{background:#fff1f2;border:1px solid #fecaca;border-radius:var(--radius-sm);padding:14px 18px;margin-bottom:20px;font-size:13px;color:#e11d48;display:none;}
+
+/* MONTH TOGGLE */
+.month-toggle{display:flex;gap:8px;align-items:center;margin-bottom:18px;flex-wrap:wrap;}
+.toggle-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-light);}
+.toggle-btn{border:none;border-radius:100px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.toggle-btn.active{background:var(--pink-500);color:white;}
+.toggle-btn:not(.active){background:var(--pink-100);color:var(--pink-500);}
+
+@media(max-width:768px){
+  .header{padding:18px 16px 14px;}
+  .header-top{flex-direction:column;gap:10px;}
+  .nav-tabs{padding:0;}
+  .nav-tab{padding:11px 13px;font-size:11px;}
+  .main{padding:16px;}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .stat-card{padding:14px;}
+  .stat-value{font-size:20px;}
+  .roas-big{font-size:32px;}
+  .two-col{grid-template-columns:1fr;}
+  .chart-card,.progress-section,.notes-area{padding:14px 16px;}
+  .platform-row{flex-direction:column;align-items:flex-start;}
+}
+@media(max-width:390px){.stat-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Loading your report...</div>
+  <div class="loading-sub">Fetching latest data from Google Sheets</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="brand-name">Cracktive × Little Studio</div>
+      <div class="brand-sub">Live Ads Performance Report</div>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+      <span class="last-updated" id="lastUpdated"></span>
+      <button class="refresh-btn" onclick="loadAllData()" id="refreshBtn">
+        ↻ Refresh Data
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchTab('overview',this)">📊 Overview</div>
+  <div class="nav-tab" onclick="switchTab('tiktok',this)">🎵 TikTok GMV Max</div>
+  <div class="nav-tab" onclick="switchTab('affiliates',this)">🤝 Affiliates</div>
+  <div class="nav-tab" onclick="switchTab('meta',this)">📘 Meta Ads</div>
+  <div class="nav-tab" onclick="switchTab('notes',this)">📝 Notes</div>
+</div>
+
+<div class="main">
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="error-banner" id="errorBanner"></div>
+  <div class="section-label">Campaign Overview</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Total Spend</div><div class="stat-value" id="ov-spend">—</div><div class="stat-sub">All platforms</div></div>
+    <div class="stat-card"><div class="stat-label">TikTok ROAS</div><div class="stat-value" id="ov-roas">—</div><div class="stat-sub">Target: 20.00x</div></div>
+    <div class="stat-card"><div class="stat-label">Total GMV</div><div class="stat-value" id="ov-gmv">—</div><div class="stat-sub">TikTok GMV Max</div></div>
+    <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="ov-orders">—</div><div class="stat-sub">Conversions</div></div>
+  </div>
+  <div class="platform-card">
+    <div class="section-label" style="margin-bottom:4px;">Platform Status</div>
+    <div class="platform-row">
+      <div class="platform-name"><div class="platform-icon tiktok-icon">🎵</div>TikTok Ads — GMV Max</div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div><div style="font-size:11px;color:var(--text-light);">Daily Budget</div><div style="font-weight:600;font-size:13px;">Rp 500.000 <span style="font-size:11px;color:var(--text-light);">(scalable)</span></div></div>
+        <div><div style="font-size:11px;color:var(--text-light);">Monthly Budget</div><div style="font-weight:600;font-size:13px;">Rp 9.000.000</div></div>
+        <span class="status-pill status-live"><span class="status-dot"></span>Live</span>
+      </div>
+    </div>
+    <div class="platform-row">
+      <div class="platform-name"><div class="platform-icon meta-icon">📘</div>Meta Ads — Awareness</div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div><div style="font-size:11px;color:var(--text-light);">Monthly Budget</div><div style="font-weight:600;font-size:13px;">Rp 1.000.000</div></div>
+        <span class="status-pill status-paused"><span class="status-dot"></span>Paused</span>
+      </div>
+    </div>
+  </div>
+  <div id="ov-toggle" class="month-toggle" style="display:none;"></div>
+  <div class="progress-section">
+    <div class="progress-header"><div class="progress-title">TikTok Budget Pacing — Monthly</div><div class="progress-pct" id="ov-pct">0%</div></div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="ov-bar" style="width:0%"></div></div>
+    <div class="progress-details"><span id="ov-spend-label">Spent: —</span><span>Budget: Rp 9.000.000 / month</span></div>
+  </div>
+  <div class="chart-card"><div class="chart-title">Daily Spend & GMV</div><canvas id="ovChart" height="80"></canvas></div>
+</div>
+
+<!-- TIKTOK -->
+<div id="tab-tiktok" class="tab-panel">
+  <div class="section-label">TikTok GMV Max Performance</div>
+  <div id="tt-toggle" class="month-toggle" style="display:none;"></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">ROAS</div><div class="roas-big" id="tt-roas">—</div><div class="stat-sub">Target: 20.00x</div><div class="roas-status roas-below" id="tt-roas-status">⚠️ Below Target</div></div>
+    <div class="stat-card"><div class="stat-label">Total GMV</div><div class="stat-value" id="tt-gmv">—</div><div class="stat-sub">Gross Merchandise Value</div></div>
+    <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="tt-orders">—</div></div>
+    <div class="stat-card"><div class="stat-label">Ad Spend</div><div class="stat-value" id="tt-spend">—</div><div class="stat-sub">of Rp 9.000.000 monthly</div></div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-header"><div class="progress-title">Monthly Budget Pacing</div><div class="progress-pct" id="tt-pct">0%</div></div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="tt-bar" style="width:0%"></div></div>
+    <div class="progress-details"><span id="tt-spend-label">Spent: —</span><span>Budget: Rp 9.000.000 / month</span></div>
+  </div>
+  <div class="chart-card"><div class="chart-title">Daily GMV</div><canvas id="ttGmvChart" height="80"></canvas></div>
+  <div class="two-col">
+    <div class="chart-card" style="margin-bottom:0"><div class="chart-title">Orders per Day</div><canvas id="ttOrdersChart" height="120"></canvas></div>
+    <div class="chart-card" style="margin-bottom:0"><div class="chart-title">ROAS Trend</div><canvas id="ttRoasChart" height="120"></canvas></div>
+  </div>
+</div>
+
+<!-- AFFILIATES -->
+<div id="tab-affiliates" class="tab-panel">
+  <div class="section-label">Affiliate Leaderboard — GMV Contributed</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Total Affiliate GMV</div><div class="stat-value" id="aff-gmv">—</div></div>
+    <div class="stat-card"><div class="stat-label">Active Affiliates</div><div class="stat-value" id="aff-count">—</div></div>
+  </div>
+  <div class="table-card">
+    <div class="table-header"><div class="table-title">🏆 Top Affiliates</div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Rank</th><th>Affiliate</th><th>GMV</th><th>Orders</th><th>ROI</th><th>Share</th></tr></thead>
+    <tbody id="aff-tbody"><tr><td colspan="6" style="text-align:center;color:var(--text-light);padding:24px;">Loading affiliate data...</td></tr></tbody></table></div>
+  </div>
+  <div class="chart-card"><div class="chart-title">GMV by Affiliate</div><canvas id="affChart" height="100"></canvas></div>
+</div>
+
+<!-- META -->
+<div id="tab-meta" class="tab-panel">
+  <div class="section-label">Meta Ads — Awareness</div>
+  <div class="paused-banner"><div class="paused-icon">⏸</div><div class="paused-title">Meta Ads Currently Paused</div><div class="paused-sub">Budget: Rp 1.000.000 / month.</div></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Reach</div><div class="stat-value" contenteditable="true" id="meta-reach">—</div></div>
+    <div class="stat-card"><div class="stat-label">Impressions</div><div class="stat-value" contenteditable="true" id="meta-impressions">—</div></div>
+    <div class="stat-card"><div class="stat-label">CPM</div><div class="stat-value" contenteditable="true" id="meta-cpm">—</div></div>
+    <div class="stat-card"><div class="stat-label">Frequency</div><div class="stat-value" contenteditable="true" id="meta-freq">—</div></div>
+    <div class="stat-card"><div class="stat-label">Engagements</div><div class="stat-value" contenteditable="true" id="meta-engage">—</div></div>
+    <div class="stat-card"><div class="stat-label">Spend</div><div class="stat-value" contenteditable="true" id="meta-spend">—</div></div>
+  </div>
+  <div class="notes-area"><div class="notes-title">📝 Notes</div><div class="notes-editable" contenteditable="true" id="meta-notes">Meta campaigns are currently paused. Add notes here...</div></div>
+</div>
+
+<!-- NOTES -->
+<div id="tab-notes" class="tab-panel">
+  <div class="section-label">Notes & Commentary</div>
+  <div class="notes-area"><div class="notes-title">📋 Campaign Notes</div><div class="notes-editable" contenteditable="true" id="main-notes" style="min-height:160px;">Write your daily observations here...</div></div>
+  <div class="notes-area"><div class="notes-title">✅ Action Items</div><div class="notes-editable" contenteditable="true" id="action-notes">- [ ] Scale budget if ROAS > 20x
+- [ ] Check creative fatigue
+- [ ] Review top affiliate performance</div></div>
+  <div class="table-card">
+    <div class="table-header"><div class="table-title">🎥 Creative Log</div><button class="add-row-btn" onclick="addCreativeRow()">+ Add</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Video / Creative</th><th>Affiliate</th><th>Orders</th><th>GMV / ROI</th><th>Status</th><th></th></tr></thead>
+    <tbody id="creative-tbody"><tr><td colspan="6" style="text-align:center;color:var(--text-light);padding:24px;">Loading creative data...</td></tr></tbody></table></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// CONFIG — your Google Sheet ID
+// ============================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbxcWrAL4SsTrTGmsSOmpqm71N_JvUo1Axouwowiypq4F0HRcR2y-Wt7FhGb8cFUjReTAA/exec';
+      // Tab 1: Ad - Cost
+ // Tab 2: Creative Data (update if needed)
+const MONTHLY_BUDGET = 9000000;
+
+function apiUrl(sheet) {
+  return `${API_URL}?sheet=${encodeURIComponent(sheet)}`;
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+const $ = id => document.getElementById(id);
+const setText = (id, v) => { const e=$(id); if(e) e.textContent=v; };
+const fmt = n => Math.round(n).toLocaleString('id');
+function parseNum(v) {
+  if (!v && v !== 0) return 0;
+  const n = parseFloat(String(v).replace(/[^0-9.-]/g,''));
+  return isNaN(n) ? 0 : n;
+}
+function parseDateLabel(s) {
+  s = String(s).trim();
+  const months = {januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
+  const parts = s.split(' ');
+  const m = months[(parts[1]||'').toLowerCase()];
+  return m ? parts[0]+'/'+m : s.slice(0,6);
+}
+function parseMonthKey(s) {
+  s = String(s).trim();
+  const months = {januari:'jan',februari:'feb',maret:'mar',april:'apr',mei:'mei',juni:'jun',juli:'jul',agustus:'agu',september:'sep',oktober:'okt',november:'nov',desember:'des'};
+  const parts = s.split(' ');
+  const m = months[(parts[1]||'').toLowerCase()];
+  const y = parts[2] || '';
+  return m ? m+'_'+y : 'data';
+}
+
+// ============================================================
+// LOAD AD COST DATA
+// ============================================================
+async function loadAdCost() {
+  const res = await fetch(apiUrl('Ad - Cost'));
+  const rows = await res.json();
+
+  monthData = {};
+  rows.forEach((r, i) => {
+    const spend = parseNum(r['Cost']);
+    if (!spend) return;
+    const gmv    = parseNum(r['Revenue']);
+    const orders = parseNum(r['SKU Order']);
+    const dateRaw = String(r['tanggal'] || ('D'+(i+1)));
+    const key    = parseMonthKey(dateRaw);
+    const label  = parseDateLabel(dateRaw);
+    const roas   = spend > 0 ? parseFloat((gmv/spend).toFixed(2)) : 0;
+
+    if (!monthData[key]) monthData[key] = {key,labels:[],gmv:[],spend:[],orders:[],roas:[],tSpend:0,tGmv:0,tOrders:0};
+    monthData[key].labels.push(label);
+    monthData[key].gmv.push(Math.round(gmv));
+    monthData[key].spend.push(Math.round(spend));
+    monthData[key].orders.push(orders);
+    monthData[key].roas.push(roas);
+    monthData[key].tSpend += spend;
+    monthData[key].tGmv   += gmv;
+    monthData[key].tOrders += orders;
+  });
+
+  buildToggles();
+  applyMetrics();
+}
+
+// ============================================================
+// LOAD CREATIVE / AFFILIATE DATA
+// ============================================================
+async function loadCreative() {
+  const res = await fetch(apiUrl('Creative Data'));
+  const rows = await res.json();
+
+  // Group by affiliate
+  const affMap = {};
+  rows.forEach(r => {
+    const name = String(r['TikTok account'] || r['Username'] || '').trim();
+    if (!name || name === '-' || name === 'N/A' || name === '') return;
+    const g = parseNum(r['Gross revenue']);
+    const o = parseNum(r['SKU orders']);
+    const s = parseNum(r['Cost']);
+    if (!affMap[name]) affMap[name] = {gmv:0,orders:0,spend:0};
+    affMap[name].gmv    += g;
+    affMap[name].orders += o;
+    affMap[name].spend  += s;
+  });
+
+  const affArr = Object.entries(affMap)
+    .map(([name,d]) => ({name,...d}))
+    .filter(a => a.gmv > 0)
+    .sort((a,b) => b.gmv - a.gmv);
+
+  const tbody = $('aff-tbody');
+  tbody.innerHTML = '';
+  const maxGmv = affArr[0]?.gmv || 1;
+  let totalGmv = 0;
+  const cLabels = [], cVals = [];
+
+  affArr.slice(0,20).forEach((a,i) => {
+    totalGmv += a.gmv;
+    cLabels.push(a.name.length > 18 ? a.name.slice(0,18)+'…' : a.name);
+    cVals.push(Math.round(a.gmv));
+    const rc = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other';
+    const bw = Math.round((a.gmv/maxGmv)*100);
+    const roi = a.spend > 0 ? (a.gmv/a.spend).toFixed(1)+'x' : '—';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="rank-badge ${rc}">${i+1}</span></td>
+      <td>${a.name}</td><td>Rp ${fmt(a.gmv)}</td>
+      <td>${a.orders}</td><td>${roi}</td>
+      <td><div class="gmv-bar-wrap"><div class="gmv-bar" style="width:${bw}%"></div></div></td>`;
+    tbody.appendChild(tr);
+  });
+
+  setText('aff-gmv', 'Rp '+fmt(totalGmv));
+  $('aff-count').textContent = affArr.length;
+  setChart(charts.aff, cLabels.slice(0,10), [cVals.slice(0,10)]);
+
+  // Creative log
+  const ctbody = $('creative-tbody');
+  ctbody.innerHTML = '';
+  rows.sort((a,b) => parseNum(b['Gross revenue']) - parseNum(a['Gross revenue']))
+    .filter(r => parseNum(r['Gross revenue']) > 0 || parseNum(r['SKU orders']) > 0)
+    .slice(0,30).forEach(r => {
+      const title   = String(r['Video title'] || r['Campaign name'] || '').trim() || '(no title)';
+      const account = String(r['TikTok account'] || r['Username'] || '').trim();
+      const g = parseNum(r['Gross revenue']);
+      const o = parseNum(r['SKU orders']);
+      const s = parseNum(r['Cost']);
+      const roi = s > 0 ? (g/s).toFixed(1)+'x' : '—';
+      const status = String(r['Status'] || r['Tag'] || '').trim();
+      const tag = status==='Delivering'?'🟢 Live':status==='Not delivering'?'🔴 Off':status==='High performing'?'🔥 Top':status==='-'||status===''?'⚪ —':status;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td title="${title}">${title.length>38?title.slice(0,38)+'…':title}</td>
+        <td>${account||'—'}</td><td>${o}</td>
+        <td>Rp ${fmt(g)} <span style="font-size:11px;color:var(--text-light);">(${roi})</span></td>
+        <td>${tag}</td>
+        <td><button class="del-btn" onclick="this.closest('tr').remove()">✕</button></td>`;
+      ctbody.appendChild(tr);
+    });
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+let charts = {};
+function initCharts() {
+  Chart.defaults.font.family = "'DM Sans',sans-serif";
+  Chart.defaults.color = '#b08a9a';
+  const pink = ctx => { const g=ctx.createLinearGradient(0,0,0,300); g.addColorStop(0,'rgba(255,128,176,0.4)'); g.addColorStop(1,'rgba(255,128,176,0)'); return g; };
+
+  charts.ov = new Chart($('ovChart'), { type:'bar', data:{labels:[],datasets:[
+    {label:'Spend',data:[],backgroundColor:'rgba(255,128,176,0.5)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:6,yAxisID:'y'},
+    {label:'GMV',data:[],type:'line',borderColor:'#e6005c',backgroundColor:'transparent',borderWidth:2,pointBackgroundColor:'#e6005c',tension:0.4,yAxisID:'y1'}
+  ]}, options:{responsive:true,interaction:{mode:'index',intersect:false},scales:{
+    y:{grid:{color:'#fff0f5'},ticks:{callback:v=>'Rp '+fmt(v)}},
+    y1:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>'Rp '+fmt(v)}}
+  }}});
+
+  const ctx2 = $('ttGmvChart').getContext('2d');
+  charts.gmv = new Chart($('ttGmvChart'), { type:'line', data:{labels:[],datasets:[
+    {label:'GMV',data:[],borderColor:'#e6005c',backgroundColor:pink(ctx2),borderWidth:2.5,fill:true,tension:0.4,pointBackgroundColor:'#e6005c',pointRadius:5}
+  ]}, options:{responsive:true,scales:{y:{grid:{color:'#fff0f5'},ticks:{callback:v=>'Rp '+fmt(v)}}}}});
+
+  charts.orders = new Chart($('ttOrdersChart'), { type:'bar', data:{labels:[],datasets:[
+    {label:'Orders',data:[],backgroundColor:'rgba(255,128,176,0.6)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:8}
+  ]}, options:{responsive:true,scales:{y:{grid:{color:'#fff0f5'}}}}});
+
+  charts.roas = new Chart($('ttRoasChart'), { type:'line', data:{labels:[],datasets:[
+    {label:'ROAS',data:[],borderColor:'#ff80b0',backgroundColor:'transparent',borderWidth:2.5,tension:0.4,pointBackgroundColor:'#ff80b0',pointRadius:5},
+    {label:'Target (20x)',data:[],borderColor:'#e6005c',borderDash:[6,4],borderWidth:1.5,pointRadius:0}
+  ]}, options:{responsive:true,scales:{y:{grid:{color:'#fff0f5'},ticks:{callback:v=>v+'x'}}}}});
+
+  charts.aff = new Chart($('affChart'), { type:'bar', data:{labels:[],datasets:[
+    {label:'GMV',data:[],backgroundColor:'rgba(255,128,176,0.6)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:8}
+  ]}, options:{indexAxis:'y',responsive:true,scales:{x:{grid:{color:'#fff0f5'},ticks:{callback:v=>'Rp '+fmt(v)}}}}});
+}
+
+function setChart(chart, labels, datasetsData) {
+  chart.data.labels = labels;
+  datasetsData.forEach((d,i) => { if(chart.data.datasets[i]) chart.data.datasets[i].data = d; });
+  chart.update();
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  $('tab-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ============================================================
+// MONTH DATA
+// ============================================================
+let monthData = {};
+
+function applyMetrics(key) {
+  const months = key ? [monthData[key]] : Object.values(monthData);
+  const valid = months.filter(Boolean);
+  if (!valid.length) return;
+
+  let labels=[],gmv=[],spend=[],orders=[],roas=[];
+  let tSpend=0,tGmv=0,tOrders=0;
+
+  valid.forEach(m => {
+    labels=[...labels,...m.labels];
+    gmv=[...gmv,...m.gmv];
+    spend=[...spend,...m.spend];
+    orders=[...orders,...m.orders];
+    roas=[...roas,...m.roas];
+    tSpend+=m.tSpend; tGmv+=m.tGmv; tOrders+=m.tOrders;
+  });
+
+  const roasVal = tSpend>0 ? parseFloat((tGmv/tSpend).toFixed(2)) : 0;
+  const pct = Math.min(Math.round((tSpend/MONTHLY_BUDGET)*100),100);
+
+  setText('tt-roas', roasVal+'x');
+  setText('tt-gmv', 'Rp '+fmt(tGmv));
+  setText('tt-orders', fmt(tOrders));
+  setText('tt-spend', 'Rp '+fmt(tSpend));
+  setText('tt-pct', pct+'%');
+  $('tt-bar').style.width = pct+'%';
+  setText('tt-spend-label', 'Spent: Rp '+fmt(tSpend));
+
+  const rs = $('tt-roas-status');
+  rs.className='roas-status';
+  if(roasVal>=22){rs.classList.add('roas-above');rs.textContent='🔥 Above Target';}
+  else if(roasVal>=18){rs.classList.add('roas-on');rs.textContent='✅ On Track';}
+  else{rs.classList.add('roas-below');rs.textContent='⚠️ Below Target';}
+
+  setText('ov-roas', roasVal+'x');
+  setText('ov-gmv', 'Rp '+fmt(tGmv));
+  setText('ov-orders', fmt(tOrders));
+  setText('ov-spend', 'Rp '+fmt(tSpend));
+  setText('ov-pct', pct+'%');
+  $('ov-bar').style.width = pct+'%';
+  setText('ov-spend-label', 'Spent: Rp '+fmt(tSpend));
+
+  setChart(charts.ov, labels, [spend, gmv]);
+  setChart(charts.gmv, labels, [gmv]);
+  setChart(charts.orders, labels, [orders]);
+  setChart(charts.roas, labels, [roas, labels.map(()=>20)]);
+}
+
+function buildToggles() {
+  const keys = Object.keys(monthData);
+  ['ov-toggle','tt-toggle'].forEach(id => {
+    const el=$(id);
+    if(keys.length < 2){ el.style.display='none'; return; }
+    el.style.display='flex';
+    const nice = k => k.replace('_',' ').replace(/^\w/,c=>c.toUpperCase());
+    el.innerHTML = '<span class="toggle-label">View:</span>'+
+      '<button class="toggle-btn active" onclick="applyMetrics();syncToggle(this)">All</button>'+
+      keys.map(k=>`<button class="toggle-btn" onclick="applyMetrics('${k}');syncToggle(this)">${nice(k)}</button>`).join('');
+  });
+}
+
+function syncToggle(btn) {
+  const wrap = btn.closest('.month-toggle');
+  wrap.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const other = $( wrap.id==='ov-toggle' ? 'tt-toggle' : 'ov-toggle' );
+  if(other) {
+    const idx = Array.from(wrap.querySelectorAll('.toggle-btn')).indexOf(btn);
+    other.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+    const ob = other.querySelectorAll('.toggle-btn')[idx];
+    if(ob) ob.classList.add('active');
+  }
+}
+
+
+
+// ============================================================
+// LOAD CREATIVE / AFFILIATE DATA
+// ============================================================
+
+
+// ============================================================
+// MAIN LOAD
+// ============================================================
+async function loadAllData() {
+  const btn = $('refreshBtn');
+  btn.disabled = true;
+  btn.textContent = '↻ Loading...';
+  $('errorBanner').style.display='none';
+
+  try {
+    await Promise.all([loadAdCost(), loadCreative()]);
+    const now = new Date();
+    setText('lastUpdated', 'Updated ' + now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));
+    saveNotes();
+  } catch(err) {
+    console.error(err);
+    const banner = $('errorBanner');
+    banner.style.display='block';
+    banner.textContent='⚠️ Could not load data. Make sure the Google Sheet is set to "Anyone with link can view". Will retry in 5 minutes.';
+  }
+
+  btn.disabled=false;
+  btn.textContent='↻ Refresh Data';
+  $('loadingOverlay').style.display='none';
+}
+
+// ============================================================
+// NOTES — persist in localStorage
+// ============================================================
+function saveNotes() {
+  const notes={
+    main:$('main-notes')?.innerHTML||'',
+    action:$('action-notes')?.innerHTML||'',
+    meta:$('meta-notes')?.innerHTML||'',
+    metaStats:{}
+  };
+  ['meta-reach','meta-impressions','meta-cpm','meta-freq','meta-engage','meta-spend'].forEach(id=>{
+    const el=$(id); if(el) notes.metaStats[id]=el.textContent;
+  });
+  localStorage.setItem('cracktive_notes',JSON.stringify(notes));
+}
+
+function loadNotes() {
+  try {
+    const raw=localStorage.getItem('cracktive_notes');
+    if(!raw) return;
+    const notes=JSON.parse(raw);
+    if(notes.main&&$('main-notes')) $('main-notes').innerHTML=notes.main;
+    if(notes.action&&$('action-notes')) $('action-notes').innerHTML=notes.action;
+    if(notes.meta&&$('meta-notes')) $('meta-notes').innerHTML=notes.meta;
+    if(notes.metaStats) Object.entries(notes.metaStats).forEach(([id,v])=>setText(id,v));
+  } catch(e){}
+}
+
+function addCreativeRow() {
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td contenteditable="true">Video title</td><td contenteditable="true">@username</td>
+    <td contenteditable="true">0</td><td contenteditable="true">Rp 0</td>
+    <td contenteditable="true">⚪ —</td>
+    <td><button class="del-btn" onclick="this.closest('tr').remove()">✕</button></td>`;
+  $('creative-tbody').appendChild(tr);
+}
+
+document.addEventListener('input', saveNotes);
+
+// ============================================================
+// INIT
+// ============================================================
+$('currentDate').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+initCharts();
+loadNotes();
+loadAllData();
+
+// Auto-refresh every 5 minutes
+setInterval(loadAllData, 5 * 60 * 1000);
+</script>
+</body>
+</html>
