@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cracktive × Little Studio — Live Report</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -429,14 +430,15 @@ async function loadCreative() {
 // ============================================================
 let charts = {};
 function initCharts() {
+  Chart.register(ChartDataLabels);
   Chart.defaults.font.family = "'DM Sans',sans-serif";
   Chart.defaults.color = '#b08a9a';
   const pink = ctx => { const g=ctx.createLinearGradient(0,0,0,300); g.addColorStop(0,'rgba(255,128,176,0.4)'); g.addColorStop(1,'rgba(255,128,176,0)'); return g; };
 
   charts.ov = new Chart($('ovChart'), { type:'bar', data:{labels:[],datasets:[
-    {label:'Spend',data:[],backgroundColor:'rgba(255,128,176,0.5)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:6,yAxisID:'y'},
-    {label:'GMV',data:[],type:'line',borderColor:'#e6005c',backgroundColor:'transparent',borderWidth:2,pointBackgroundColor:'#e6005c',tension:0.4,yAxisID:'y1'}
-  ]}, options:{responsive:true,interaction:{mode:'index',intersect:false},scales:{
+    {label:'Spend',data:[],backgroundColor:'rgba(255,128,176,0.5)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:6,yAxisID:'y',datalabels:{display:false}},
+    {label:'GMV',data:[],type:'line',borderColor:'#e6005c',backgroundColor:'transparent',borderWidth:2,pointBackgroundColor:'#e6005c',tension:0.4,yAxisID:'y1',datalabels:{display:false}}
+  ]}, options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{datalabels:{display:false}},scales:{
     y:{grid:{color:'#fff0f5'},ticks:{callback:v=>'Rp '+fmt(v)}},
     y1:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>'Rp '+fmt(v)}}
   }}});
@@ -444,19 +446,29 @@ function initCharts() {
   const ctx2 = $('ttGmvChart').getContext('2d');
   charts.gmv = new Chart($('ttGmvChart'), { type:'line', data:{labels:[],datasets:[
     {label:'GMV',data:[],borderColor:'#e6005c',backgroundColor:pink(ctx2),borderWidth:2.5,fill:true,tension:0.4,pointBackgroundColor:'#e6005c',pointRadius:5}
-  ]}, options:{responsive:true,scales:{y:{grid:{color:'#fff0f5'},ticks:{callback:v=>'Rp '+fmt(v)}}}}});
+  ]}, options:{responsive:true,layout:{padding:{top:28}},plugins:{datalabels:{
+    align:'top',anchor:'end',color:'#e6005c',font:{size:10,weight:'600',family:"'DM Sans',sans-serif"},
+    formatter:v=>'Rp '+(v>=1000000?(v/1000000).toFixed(1)+'jt':fmt(v))
+  }},scales:{y:{grid:{color:'#fff0f5'},ticks:{callback:v=>'Rp '+fmt(v)}}}}});
 
   charts.orders = new Chart($('ttOrdersChart'), { type:'bar', data:{labels:[],datasets:[
     {label:'Orders',data:[],backgroundColor:'rgba(255,128,176,0.6)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:8}
-  ]}, options:{responsive:true,scales:{y:{grid:{color:'#fff0f5'}}}}});
+  ]}, options:{responsive:true,layout:{padding:{top:20}},plugins:{datalabels:{
+    align:'top',anchor:'end',color:'#e6005c',font:{size:10,weight:'600',family:"'DM Sans',sans-serif"}
+  }},scales:{y:{grid:{color:'#fff0f5'}}}}});
 
   charts.roas = new Chart($('ttRoasChart'), { type:'line', data:{labels:[],datasets:[
-    {label:'ROAS',data:[],borderColor:'#ff80b0',backgroundColor:'transparent',borderWidth:2.5,tension:0.4,pointBackgroundColor:'#ff80b0',pointRadius:5},
-    {label:'Target (20x)',data:[],borderColor:'#e6005c',borderDash:[6,4],borderWidth:1.5,pointRadius:0}
-  ]}, options:{responsive:true,scales:{y:{grid:{color:'#fff0f5'},ticks:{callback:v=>v+'x'}}}}});
+    {label:'ROAS',data:[],borderColor:'#ff80b0',backgroundColor:'transparent',borderWidth:2.5,tension:0.4,pointBackgroundColor:'#ff80b0',pointRadius:5,datalabels:{
+      align:'top',anchor:'end',color:'#e6005c',font:{size:10,weight:'600',family:"'DM Sans',sans-serif"},formatter:v=>v+'x'
+    }},
+    {label:'Target (20x)',data:[],borderColor:'#e6005c',borderDash:[6,4],borderWidth:1.5,pointRadius:0,datalabels:{display:false}}
+  ]}, options:{responsive:true,layout:{padding:{top:24}},scales:{y:{grid:{color:'#fff0f5'},ticks:{callback:v=>v+'x'}}}}});
 
   charts.aff = new Chart($('affChart'), { type:'bar', data:{labels:[],datasets:[
-    {label:'GMV',data:[],backgroundColor:'rgba(255,128,176,0.6)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:8}
+    {label:'GMV',data:[],backgroundColor:'rgba(255,128,176,0.6)',borderColor:'#ff80b0',borderWidth:1.5,borderRadius:8,datalabels:{
+      align:'end',anchor:'end',color:'#e6005c',font:{size:10,weight:'600',family:"'DM Sans',sans-serif"},
+      formatter:v=>'Rp '+(v>=1000000?(v/1000000).toFixed(1)+'jt':fmt(v))
+    }}
   ]}, options:{indexAxis:'y',responsive:true,scales:{x:{grid:{color:'#fff0f5'},ticks:{callback:v=>'Rp '+fmt(v)}}}}});
 }
 
